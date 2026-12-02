@@ -7,14 +7,14 @@
     "cadence": 1,
     "taille": 2,
     "tir": "direct",
-    "rotation": 1.1,
+    "rotation": 1.6,
     "visee": 0.5,
     "vitesseTir": 8
   },
   "mortier": {
     "nom": "Mortier à spores",
     "vie": 450,
-    "degats": 70,
+    "degats": 110,
     "portee": 7,
     "cadence": 0.25,
     "taille": 2,
