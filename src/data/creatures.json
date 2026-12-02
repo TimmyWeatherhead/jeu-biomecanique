@@ -4,16 +4,16 @@
     "animal": "Saurien",
     "couleur": "#7fb83a",
     "vie": 600,
-    "degats": 30,
-    "portee": 6,
+    "degats": 28,
+    "portee": 5,
     "cadence": 1,
     "vitesse": 2.4,
     "capacite": {
       "nom": "Salve d'épines",
       "touche": "Q",
-      "degats": 80,
-      "portee": 8,
-      "recharge": 12,
+      "degats": 70,
+      "portee": 7,
+      "recharge": 15,
       "cout": 40,
       "cibles": 5
     }

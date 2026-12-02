@@ -1,6 +1,32 @@
 {
-  "tour": { "nom": "Tour à épines", "vie": 500, "degats": 25, "portee": 6, "cadence": 1, "taille": 2, "tir": "direct" },
-  "mortier": { "nom": "Mortier à spores", "vie": 400, "degats": 60, "portee": 7, "cadence": 0.25, "taille": 2, "tir": "cloche", "rayon": 1.3, "delai": 1.5 },
-  "nid": { "nom": "Nid central", "vie": 1500, "taille": 3 },
-  "membrane": { "nom": "Membrane", "vie": 300, "taille": 1 }
+  "tour": {
+    "nom": "Tour à épines",
+    "vie": 550,
+    "degats": 25,
+    "portee": 6,
+    "cadence": 1,
+    "taille": 2,
+    "tir": "direct"
+  },
+  "mortier": {
+    "nom": "Mortier à spores",
+    "vie": 450,
+    "degats": 80,
+    "portee": 7,
+    "cadence": 0.33,
+    "taille": 2,
+    "tir": "cloche",
+    "rayon": 1.3,
+    "delai": 1.5
+  },
+  "nid": {
+    "nom": "Nid central",
+    "vie": 2200,
+    "taille": 3
+  },
+  "membrane": {
+    "nom": "Membrane",
+    "vie": 400,
+    "taille": 1
+  }
 }
