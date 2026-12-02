@@ -9,7 +9,7 @@ export const INFLUX_MAX = 100;
 export const INFLUX_REGEN = 5;
 
 /** Vie rendue par un débris absorbé (CU-08). */
-export const DEBRIS_HEAL = 60;
+export const DEBRIS_HEAL = 80;
 
 /** Vitesse des projectiles, en cases par seconde. */
 export const PROJECTILE_SPEED = 14;

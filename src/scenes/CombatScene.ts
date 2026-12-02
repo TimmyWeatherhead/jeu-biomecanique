@@ -24,6 +24,12 @@ interface StructureDef {
   tir?: string;
   rayon?: number;
   delai?: number;
+  /** Vitesse de rotation de la tourelle, en radians par seconde. */
+  rotation?: number;
+  /** Temps de visée avant le tir, en secondes : la tourelle doit rester pointée sur sa cible. */
+  visee?: number;
+  /** Vitesse du projectile, en cases par seconde. */
+  vitesseTir?: number;
 }
 
 interface AbilityDef {
@@ -56,6 +62,8 @@ interface Structure {
   maxHp: number;
   destroyed: boolean;
   cooldown: number;
+  /** Temps passé pointée sur la cible (tours à tir direct). */
+  lock: number;
   gfx: Phaser.GameObjects.Graphics;
   turret?: Phaser.GameObjects.Graphics;
   hpBar: Phaser.GameObjects.Graphics;
@@ -93,6 +101,17 @@ interface Projectile {
   toCreature?: Creature;
 }
 
+/** Projectile tiré en ligne droite par une tour : il peut être esquivé. */
+interface Bolt {
+  gfx: Phaser.GameObjects.Arc;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  left: number;
+  damage: number;
+}
+
 interface Shell {
   from: Vec;
   to: Vec;
@@ -124,6 +143,7 @@ export class CombatScene extends Phaser.Scene {
   private structures: Structure[] = [];
   private creatures: Creature[] = [];
   private projectiles: Projectile[] = [];
+  private bolts: Bolt[] = [];
   private shells: Shell[] = [];
   private debris: Debris[] = [];
   private grid: Grid = [];
@@ -154,6 +174,7 @@ export class CombatScene extends Phaser.Scene {
     this.structures = [];
     this.creatures = [];
     this.projectiles = [];
+    this.bolts = [];
     this.shells = [];
     this.debris = [];
     this.armed = null;
@@ -251,6 +272,7 @@ export class CombatScene extends Phaser.Scene {
         center: { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 },
         hp: def.vie, maxHp: def.vie, destroyed: false,
         cooldown: Math.random(),
+        lock: 0,
         gfx: this.add.graphics().setDepth(3),
         hpBar: this.add.graphics().setDepth(9),
       };
@@ -709,6 +731,7 @@ export class CombatScene extends Phaser.Scene {
     for (const c of this.aliveDeployed()) this.updateCreature(c, dt);
     for (const s of this.structures) if (!s.destroyed) this.updateDefense(s, dt);
     this.updateProjectiles(dt);
+    this.updateBolts(dt);
     this.updateShells(dt);
     this.drawOverlay();
     this.updateHud();
@@ -808,19 +831,51 @@ export class CombatScene extends Phaser.Scene {
       best = d;
       target = c;
     }
-    if (!target) return;
-    if (s.turret) {
-      const want = Math.atan2(target.y - s.center.y, target.x - s.center.x);
-      s.turret.rotation = Phaser.Math.Angle.RotateTo(s.turret.rotation, want, 6 * dt);
+    if (!target) {
+      s.lock = 0;
+      return;
     }
-    if (s.cooldown > 0) return;
-    s.cooldown = 1 / s.def.cadence;
-    if (s.def.tir === 'direct') {
-      const a = s.turret?.rotation ?? 0;
-      const muzzle = { x: s.center.x + Math.cos(a) * 26, y: s.center.y + Math.sin(a) * 26 };
-      this.spawnProjectile(muzzle, s.def.degats ?? 0, COLORS.bone, 3, { toCreature: target });
-    } else {
+    if (s.def.tir !== 'direct' || !s.turret) {
+      if (s.cooldown > 0) return;
+      s.cooldown = 1 / s.def.cadence;
       this.spawnShell(s, { x: target.x, y: target.y });
+      return;
+    }
+    // Tour à tir direct : la tourelle pivote lentement et doit rester pointée
+    // sur la cible pendant le temps de visée. Se déplacer de côté la fait décrocher.
+    const want = Math.atan2(target.y - s.center.y, target.x - s.center.x);
+    s.turret.rotation = Phaser.Math.Angle.RotateTo(s.turret.rotation, want, (s.def.rotation ?? 3) * dt);
+    const off = Math.abs(Phaser.Math.Angle.Wrap(want - s.turret.rotation));
+    s.lock = off < 0.12 ? s.lock + dt : 0;
+    if (s.cooldown > 0 || s.lock < (s.def.visee ?? 0)) return;
+    s.cooldown = 1 / s.def.cadence;
+    s.lock = 0;
+    const a = s.turret.rotation;
+    const speed = (s.def.vitesseTir ?? PROJECTILE_SPEED) * TILE;
+    const x = s.center.x + Math.cos(a) * 26;
+    const y = s.center.y + Math.sin(a) * 26;
+    this.bolts.push({
+      gfx: this.add.circle(x, y, 4, COLORS.bone).setStrokeStyle(1.5, COLORS.danger).setDepth(7),
+      x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+      left: s.def.portee * TILE + TILE, damage: s.def.degats ?? 0,
+    });
+  }
+
+  private updateBolts(dt: number) {
+    const walls = this.membraneRects();
+    for (const b of [...this.bolts]) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.left -= Math.hypot(b.vx, b.vy) * dt;
+      b.gfx.setPosition(b.x, b.y);
+      const hitWall = walls.some((r) => b.x >= r.x && b.x <= r.x + r.w && b.y >= r.y && b.y <= r.y + r.h);
+      const victim = this.aliveDeployed().find((c) => dist(c, b) < 16);
+      if (victim) this.damageCreature(victim, b.damage);
+      if (victim || hitWall || b.left <= 0) {
+        if (hitWall) this.burst(b.x, b.y, COLORS.bone, 8);
+        b.gfx.destroy();
+        this.bolts.splice(this.bolts.indexOf(b), 1);
+      }
     }
   }
 
@@ -967,6 +1022,15 @@ export class CombatScene extends Phaser.Scene {
   private drawOverlay() {
     const g = this.overlayGfx;
     g.clear();
+    // Visée des tours : un trait qui s'intensifie juste avant le tir
+    for (const s of this.structures) {
+      if (s.destroyed || !s.turret || s.lock <= 0) continue;
+      const k = Math.min(1, s.lock / (s.def.visee || 1));
+      const a = s.turret.rotation;
+      const len = (s.def.portee ?? 0) * TILE;
+      g.lineStyle(1 + 2 * k, COLORS.danger, 0.25 + 0.6 * k);
+      g.lineBetween(s.center.x + Math.cos(a) * 26, s.center.y + Math.sin(a) * 26, s.center.x + Math.cos(a) * len, s.center.y + Math.sin(a) * len);
+    }
     for (const c of this.selected()) {
       if (c.priority && !c.priority.destroyed) {
         const r = c.priority.rect;

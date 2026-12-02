@@ -3,7 +3,7 @@
     "nom": "Épineur",
     "animal": "Saurien",
     "couleur": "#7fb83a",
-    "vie": 600,
+    "vie": 750,
     "degats": 28,
     "portee": 5,
     "cadence": 1,
