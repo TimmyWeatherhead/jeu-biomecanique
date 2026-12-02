@@ -1,0 +1,86 @@
+{
+  "nom": "La Clairière aux Épines",
+  "largeur": 36,
+  "hauteur": 22,
+  "zoneEclosion": 3,
+  "structures": [
+    {
+      "type": "nid",
+      "x": 28,
+      "y": 9
+    },
+    {
+      "type": "tour",
+      "x": 21,
+      "y": 5
+    },
+    {
+      "type": "tour",
+      "x": 21,
+      "y": 15
+    },
+    {
+      "type": "tour",
+      "x": 26,
+      "y": 2
+    },
+    {
+      "type": "tour",
+      "x": 26,
+      "y": 18
+    },
+    {
+      "type": "mortier",
+      "x": 32,
+      "y": 5
+    },
+    {
+      "type": "mortier",
+      "x": 32,
+      "y": 15
+    },
+    {
+      "type": "tour",
+      "x": 26,
+      "y": 11
+    }
+  ],
+  "membranes": [
+    {
+      "x": 18,
+      "y": 3,
+      "longueur": 6,
+      "sens": "v"
+    },
+    {
+      "x": 18,
+      "y": 13,
+      "longueur": 6,
+      "sens": "v"
+    },
+    {
+      "x": 25,
+      "y": 7,
+      "longueur": 2,
+      "sens": "v"
+    },
+    {
+      "x": 25,
+      "y": 13,
+      "longueur": 2,
+      "sens": "v"
+    },
+    {
+      "x": 26,
+      "y": 7,
+      "longueur": 6,
+      "sens": "h"
+    },
+    {
+      "x": 26,
+      "y": 14,
+      "longueur": 6,
+      "sens": "h"
+    }
+  ]
+}
