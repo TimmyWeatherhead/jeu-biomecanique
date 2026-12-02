@@ -1,0 +1,21 @@
+{
+  "epineur": {
+    "nom": "Épineur",
+    "animal": "Saurien",
+    "couleur": "#7fb83a",
+    "vie": 600,
+    "degats": 30,
+    "portee": 6,
+    "cadence": 1,
+    "vitesse": 2.4,
+    "capacite": {
+      "nom": "Salve d'épines",
+      "touche": "Q",
+      "degats": 80,
+      "portee": 8,
+      "recharge": 12,
+      "cout": 40,
+      "cibles": 5
+    }
+  }
+}
